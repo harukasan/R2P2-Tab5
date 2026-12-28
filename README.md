@@ -48,11 +48,13 @@ ESP-IDF v5.5.5のESP32-P4ツールチェーン、Ruby 4.0、Rake、ホスト用C
 
 ```sh
 source "$HOME/works/esp/esp-idf/export.sh"  # インストール先に合わせて変更
-./scripts/setup.sh
+rake setup
 idf.py build
 ```
 
-`scripts/setup.sh` はバージョンを固定したR2P2-ESP32、M5Unified、M5GFXとサブモジュールを `deps/` に取得し、PicoRubyに `scripts/console.patch` を適用します。PicoRuby側の入力タスクでUSBとキーボードを順番に処理し、出力をLCDにも渡します。キーボードは[公式ファームウェア](https://github.com/m5stack/M5Tab5-Keyboard-Internal-FW)の文字モードを使用します。LP I²CのSDAはGPIO0、SCLはGPIO1です。
+`rake setup` は [Rakefile](Rakefile) で指定したリビジョンのR2P2-ESP32、M5Unified、M5GFXと必要なサブモジュールを `deps/` に取得し、PicoRubyにパッチを適用します。適用済みの環境でも再実行できます。PicoRuby側の入力タスクでUSBとキーボードを順番に処理し、出力をLCDにも渡します。
+
+キーボードは[公式ファームウェア](https://github.com/m5stack/M5Tab5-Keyboard-Internal-FW)の文字モードを使用します。LP I²CのSDAはGPIO0、SCLはGPIO1です。
 
 ## 書き込みとバックアップ
 
