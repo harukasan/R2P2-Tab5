@@ -1,0 +1,105 @@
+diff --git a/mrbgems/picoruby-editor/mrblib/editor.rb b/mrbgems/picoruby-editor/mrblib/editor.rb
+index 7ada408b..5bfb84ec 100644
+--- a/mrbgems/picoruby-editor/mrblib/editor.rb
++++ b/mrbgems/picoruby-editor/mrblib/editor.rb
+@@ -274,6 +274,13 @@ module Editor
+               @buffer.put :RIGHT
+             when "[D"
+               @buffer.put :LEFT
++            when "[3"
++              if line[0] == "~"
++                line[0] = ''
++                @buffer.delete
++              else
++                line = rest + line
++              end
+             else
+               line = rest.to_s + line
+             end
+diff --git a/mrbgems/picoruby-io-console/mrblib/io-console.rb b/mrbgems/picoruby-io-console/mrblib/io-console.rb
+index 9dd06caa..7b6e61ff 100644
+--- a/mrbgems/picoruby-io-console/mrblib/io-console.rb
++++ b/mrbgems/picoruby-io-console/mrblib/io-console.rb
+@@ -43,7 +43,6 @@ class IO
+   def self.get_cursor_position
+     return [0, 0] if ENV['TERM'] == "dumb"
+     row, col = 0, 0
+-    STDIN.read_nonblock(100) # discard buffer
+     STDOUT.raw do
+       STDOUT.print "\e[6n"
+       timeout = 500
+diff --git a/mrbgems/picoruby-machine/ports/esp32/machine.c b/mrbgems/picoruby-machine/ports/esp32/machine.c
+index fa0ef283..27fedad9 100644
+--- a/mrbgems/picoruby-machine/ports/esp32/machine.c
++++ b/mrbgems/picoruby-machine/ports/esp32/machine.c
+@@ -72,6 +72,11 @@ picorb_hal_stdin_push(uint8_t ch)
+ 
+ #if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+ 
++extern void tab5_poll_keyboard(void);
++extern void tab5_write(const void *buf, int length);
++extern int tab5_read_reply(void);
++extern bool tab5_has_reply(void);
++
+ static TaskHandle_t stdin_task_handle = NULL;
+ 
+ static void IRAM_ATTR
+@@ -88,10 +93,19 @@ static void
+ stdin_reader_task(void *arg)
+ {
+   (void)arg;
++  bool first_packet = true;
+   for (;;) {
+-    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
++    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(10));
++    tab5_poll_keyboard();
+     uint8_t buf[64];
+     uint32_t len = usb_serial_jtag_ll_read_rxfifo(buf, sizeof(buf));
++    // A newly enumerated Linux tty can echo the pending ROM banner
++    // back to the board before the serial client switches to raw mode.
++    if (len && first_packet) {
++      first_packet = false;
++      const char banner[] = "ESP-ROM:esp32p4";
++      if (len >= sizeof(banner) - 1 && !memcmp(buf, banner, sizeof(banner) - 1)) continue;
++    }
+     for (uint32_t i = 0; i < len; i++) {
+       if (!picorb_hal_stdin_push(buf[i])) break;
+     }
+@@ -156,7 +170,7 @@ picorb_hal_init(void)
+ #if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+   {
+     TaskHandle_t h;
+-    xTaskCreate(stdin_reader_task, "stdin_reader", 2048, NULL, tskIDLE_PRIORITY + 2, &h);
++    xTaskCreate(stdin_reader_task, "stdin_reader", 6144, NULL, tskIDLE_PRIORITY + 2, &h);
+     stdin_task_handle = h;
+     usb_serial_jtag_ll_clr_intsts_mask(USB_SERIAL_JTAG_INTR_SERIAL_OUT_RECV_PKT);
+     usb_serial_jtag_ll_ena_intr_mask(USB_SERIAL_JTAG_INTR_SERIAL_OUT_RECV_PKT);
+@@ -210,6 +224,11 @@ picorb_hal_sleep_us(mrb_state *mrb, mrb_int usec)
+ int
+ picorb_hal_write(int fd, const void *buf, int nbytes)
+ {
++  tab5_write(buf, nbytes);
++  // Only the built-in terminal should respond to DSR.
++  if (nbytes == 4 && (!memcmp(buf, "\033[5n", 4) || !memcmp(buf, "\033[6n", 4))) {
++    return nbytes;
++  }
+   FILE *stream = (fd == 1) ? stdout : stderr;
+   for (int i = 0 ; i < nbytes ; i++) {
+     fputc(((char*)buf)[i], stream);
+@@ -234,12 +253,15 @@ int picorb_hal_flush(int fd) {
+ int
+ picorb_hal_read_available(void)
+ {
+-  return (RingBuffer_data_size(stdin_rb) > 0) ? 1 : 0;
++  return tab5_has_reply() || RingBuffer_data_size(stdin_rb) > 0;
+ }
+ 
+ int
+ picorb_hal_getchar(void)
+ {
++  int reply = tab5_read_reply();
++  if (reply >= 0) return reply;
++
+   if (sigint_status == MACHINE_SIGINT_RECEIVED) {
+     sigint_status = MACHINE_SIG_NONE;
+     return 3;
