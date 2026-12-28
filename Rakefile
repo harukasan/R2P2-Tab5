@@ -7,7 +7,7 @@ DEPENDENCIES = {
 }.freeze
 
 def checkout_dependency(repo, revision)
-  path = File.join("deps", File.basename(repo))
+  path = File.join("vendor", File.basename(repo))
   unless File.directory?(File.join(path, ".git"))
     sh "git", "init", "-q", path
     sh "git", "-C", path, "remote", "add", "origin", "https://github.com/#{repo}.git"
@@ -23,10 +23,10 @@ task :setup do
   patch = File.join(__dir__, "scripts", "console.patch")
   Dir.chdir(__dir__) do
     DEPENDENCIES.each { |repo, revision| checkout_dependency(repo, revision) }
-    sh "git", "-C", "deps/R2P2-ESP32", "submodule", "update", "--init", "--depth=1"
+    sh "git", "-C", "vendor/R2P2-ESP32", "submodule", "update", "--init", "--depth=1"
   end
 
-  Dir.chdir(File.join(__dir__, "deps/R2P2-ESP32/components/picoruby-esp32/picoruby")) do
+  Dir.chdir(File.join(__dir__, "vendor/R2P2-ESP32/components/picoruby-esp32/picoruby")) do
     # Only Mbed TLS is needed from the Pico SDK.
     sdk = "mrbgems/picoruby-r2p2/lib/pico-sdk"
     sh "git", "submodule", "update", "--init", "--recursive", "--depth=1", "--jobs", "6",

@@ -3,7 +3,7 @@ set(IDF_TARGET esp32p4)
 set(ENV{IDF_COMPONENT_MANAGER} 0)
 set(PICORB_VM mruby CACHE STRING "PicoRuby VM")
 set(ENV{PICORB_TASK_STACK_SIZE} 32768)
-set(EXTRA_COMPONENT_DIRS deps/M5GFX deps/M5Unified deps/R2P2-ESP32/components)
+set(EXTRA_COMPONENT_DIRS vendor/M5GFX vendor/M5Unified vendor/R2P2-ESP32/components)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(r2p2-tab5)
 

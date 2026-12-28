@@ -1,4 +1,4 @@
-/deps/
+/vendor/
 /build*/
 /sdkconfig
 /sdkconfig.old

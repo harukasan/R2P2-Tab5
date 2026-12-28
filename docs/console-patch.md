@@ -2,7 +2,7 @@
 
 Tab5単体でR2P2のシェルと `irb` を使えるように、専用キーボードの入力と内蔵LCDの表示をPicoRubyのコンソールに接続します。USBシリアルからも同じシェルを操作できます。
 
-[Rakefile](../Rakefile) の `rake setup` が [scripts/console.patch](../scripts/console.patch) を適用します。対象はR2P2-ESP32がサブモジュールとして参照するPicoRubyです。以下のファイル名は `deps/R2P2-ESP32/components/picoruby-esp32/picoruby/` からの相対パスです。
+[Rakefile](../Rakefile) の `rake setup` が [scripts/console.patch](../scripts/console.patch) を適用します。対象はR2P2-ESP32がサブモジュールとして参照するPicoRubyです。以下のファイル名は `vendor/R2P2-ESP32/components/picoruby-esp32/picoruby/` からの相対パスです。
 
 ## USBとキーボードの入力をまとめる
 
@@ -38,7 +38,7 @@ PicoRubyのエディターは端末の状態やカーソル位置を問い合わ
 
 ```sh
 rake setup
-pico=deps/R2P2-ESP32/components/picoruby-esp32/picoruby
+pico=vendor/R2P2-ESP32/components/picoruby-esp32/picoruby
 git -C "$pico" diff --stat
 git -C "$pico" apply --reverse --check "$PWD/scripts/console.patch"
 ```
