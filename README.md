@@ -52,7 +52,7 @@ rake setup
 idf.py build
 ```
 
-`rake setup` は [Rakefile](Rakefile) で指定したリビジョンのR2P2-ESP32、M5Unified、M5GFXと必要なサブモジュールを `deps/` に取得し、PicoRubyにパッチを適用します。適用済みの環境でも再実行できます。PicoRuby側の入力タスクでUSBとキーボードを順番に処理し、出力をLCDにも渡します。
+`rake setup` は [Rakefile](Rakefile) で指定したリビジョンのR2P2-ESP32、M5Unified、M5GFXと必要なサブモジュールを `deps/` に取得し、PicoRubyにパッチを適用します。適用済みの環境でも再実行できます。変更の目的と確認方法は [R2P2のコンソールパッチ](docs/console-patch.md) にまとめています。
 
 キーボードは[公式ファームウェア](https://github.com/m5stack/M5Tab5-Keyboard-Internal-FW)の文字モードを使用します。LP I²CのSDAはGPIO0、SCLはGPIO1です。
 
