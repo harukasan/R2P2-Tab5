@@ -1,0 +1,24 @@
+name: Check Tab5 firmware release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the release contains all installer files
+        if: "!github.event.release.prerelease"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download --pattern r2p2-tab5-firmware.tar.gz -- "$TAG"
+          tar -tzf r2p2-tab5-firmware.tar.gz \
+            flasher_args.json bootloader/bootloader.bin partition_table/partition-table.bin \
+            r2p2-tab5.bin LICENSE.md CREDITS.md

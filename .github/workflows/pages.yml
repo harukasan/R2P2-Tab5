@@ -3,8 +3,10 @@ name: Publish Tab5 installer
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
+  # The github-pages environment only accepts deployments from main.
+  workflow_run:
+    workflows: [Check Tab5 firmware release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'release' || !github.event.release.prerelease
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
