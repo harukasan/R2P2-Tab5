@@ -40,9 +40,22 @@ $>
 python scripts/upload.py "$PORT" storage/home/8enc.rb
 ```
 
+## 動作確認環境
+
+[M5Stack Tab5](https://docs.m5stack.com/ja/core/Tab5) で動作を確認しました。使用した実機の仕様と周辺機器は以下のとおりです。
+
+| 項目 | 仕様 |
+| --- | --- |
+| SoC | ESP32-P4（リビジョン v1.3） |
+| フラッシュメモリ | 16 MB |
+| PSRAM | 32 MB |
+| ディスプレイ | 5インチ IPS液晶（横向きで1280×720ピクセル、ドライバーICはST7121） |
+| キーボード | M5Stack Tab5 Keyboard（A164、Ext.Port接続） |
+| 8Encoderデモ | M5Stack Unit 8Encoder（U153、Port A接続） |
+
 ## ビルド
 
-動作確認した構成はESP32-P4 v1.3、16 MBフラッシュ、32 MB PSRAM、ST7121液晶です。`sdkconfig.defaults` はP4のリビジョン0.x/1.x用です。P4 v3.x向けには使えません。
+`sdkconfig.defaults` はESP32-P4のリビジョン0.x/1.x用です。リビジョン3.x向けには使えません。
 
 ESP-IDF v5.5.5のESP32-P4ツールチェーン、Ruby 4.0、Rake、ホスト用Cコンパイラ、Git、CMake、Ninjaを用意してください。ESP-IDFのPython環境を作成したときと同じバージョンのPythonを使います。
 
