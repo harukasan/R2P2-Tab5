@@ -93,3 +93,7 @@ esptool.py --chip esp32p4 --port "$PORT" --baud 921600 --after watchdog_reset wr
 g++ -std=c++17 -Wall -Wextra -Werror -I main main/keyboard.cpp main/terminal.cpp test/console.cpp -o /tmp/tab5-console-test
 /tmp/tab5-console-test
 ```
+
+## ライセンス
+
+このプロジェクトの独自コードは [MIT License](LICENSE.md) で公開しています。依存ライブラリやフォントにはそれぞれのライセンスが適用されます。ファームウェアを配布する際は、[CREDITS.md](CREDITS.md) の著作権表示とライセンス全文も同梱してください。
