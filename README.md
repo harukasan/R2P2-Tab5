@@ -23,7 +23,7 @@ $>
 
 ## Port A の Unit 8Encoder デモ
 
-赤いPort Aに[M5Stack Unit 8Encoder](https://docs.m5stack.com/en/protocol/U153/I2C)を接続します。Tab5の `/home` に [8enc.rb](examples/8enc.rb) があれば、シェルで次のように起動できます。
+赤いPort Aに[M5Stack Unit 8Encoder](https://docs.m5stack.com/en/protocol/U153/I2C)を接続します。Tab5の `/home` に [8enc.rb](storage/home/8enc.rb) があれば、シェルで次のように起動できます。
 
 ```sh
 ./8enc.rb
@@ -34,10 +34,10 @@ $>
 - Port Aは `ESP32_I2C0`、SDA=GPIO53、SCL=GPIO54、100 kHzです。キーボードはLP I²C、本体の内部機器はI²C1を使用します。
 - 標準アドレスは `0x41` です。FW 1では複数ボタンの一括読み出しでバスが応答しなくなるため、ボタンは1バイト、カウントは1軸4バイトで個別に読みます。通信エラー後は自動再試行します。復帰しない場合はPort Aのケーブルを一度抜き差ししてください。
 
-再転送にはESP-IDF環境のPythonと下記の `PORT` を使用します。Tab5を空の `$>` プロンプトに戻し、シリアルモニターを閉じてから実行します。転送先は `/home/8enc.rb` で、同名のファイルは上書きします。転送中はキーボードに触れずにお待ちください。
+`storage/home/` はTab5の `/home/` に対応します。既存のLittleFSを保持するため、`idf.py flash` ではこのディレクトリを転送しません。初回やスクリプトの更新時には、ESP-IDF環境のPythonと下記の `PORT` を使用します。Tab5を空の `$>` プロンプトに戻し、シリアルモニターを閉じてから実行します。転送先は `/home/8enc.rb` で、同名のファイルは上書きします。転送中はキーボードに触れずにお待ちください。
 
 ```sh
-python scripts/upload.py "$PORT" examples/8enc.rb
+python scripts/upload.py "$PORT" storage/home/8enc.rb
 ```
 
 ## ビルド
