@@ -18,11 +18,18 @@ def checkout_dependency(repo, revision)
   sh "git", "-C", path, "checkout", "-q", "--detach", revision
 end
 
+def apply_patch_once(directory, name)
+  patch = File.join(__dir__, "scripts", name)
+  unless system("git", "-C", directory, "apply", "--reverse", "--check", patch, err: File::NULL)
+    sh "git", "-C", directory, "apply", patch
+  end
+end
+
 desc "Fetch the Tab5 dependencies and apply the PicoRuby console patch"
 task :setup do
-  patch = File.join(__dir__, "scripts", "console.patch")
   Dir.chdir(__dir__) do
     DEPENDENCIES.each { |repo, revision| checkout_dependency(repo, revision) }
+    apply_patch_once("vendor/R2P2-ESP32", "main-task.patch")
     sh "git", "-C", "vendor/R2P2-ESP32", "submodule", "update", "--init", "--depth=1"
   end
 
@@ -40,8 +47,6 @@ task :setup do
       ln_s "../build/mrbc/default/bin/mrbc", "bin/mrbc"
     end
 
-    unless system("git", "apply", "--reverse", "--check", patch, err: File::NULL)
-      sh "git", "apply", patch
-    end
+    apply_patch_once(".", "console.patch")
   end
 end

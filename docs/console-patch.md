@@ -46,3 +46,9 @@ git -C "$pico" apply --reverse --check "$PWD/scripts/console.patch"
 最後のコマンドはパッチを取り消せる状態かどうかだけを調べます。成功すると何も表示しません。`rake setup` もこの確認に成功すると適用をスキップします。依存先の更新後にパッチが適用できない場合は、`git -C "$pico" diff` でローカルの変更を確認し、上記3ファイルの差分を見直してください。
 
 実機では、USBシリアル端末を開かずにシェルが起動することを確認します。専用キーボードで `pwxd` と入力し、左矢印を2回、Delを1回押して `pwd` に直します。Enterで `/home` が表示され、上矢印で `pwd` が呼び出せれば、入力・編集・再描画を一通り確認できます。
+
+## 8Encoderデモの初期配置
+
+[R2P2-ESP32用のパッチ](../scripts/main-task.patch) は、起動用のRubyファイルをCMake変数 `R2P2_MAIN_TASK` で指定できるようにします。未指定の場合は上流の `main_task.rb` を使います。
+
+Tab5のビルドでは [scripts/main_task.rb](../scripts/main_task.rb) が上流の起動処理に [8enc.rb](../storage/home/8enc.rb) のソースを文字列として埋め込み、`build/tab5_main_task.rb` を生成します。`Shell.setup_system_files` がディレクトリを準備した直後に、`/home/8enc.rb` がなければ一時ファイルへ書き出し、成功後にリネームします。編集済みのファイルは保持し、削除した場合は次の起動時に復元します。ブラウザと `idf.py flash` のどちらでも同じ動作です。

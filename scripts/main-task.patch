@@ -1,0 +1,13 @@
+diff --git a/components/picoruby-esp32/CMakeLists.txt b/components/picoruby-esp32/CMakeLists.txt
+--- a/components/picoruby-esp32/CMakeLists.txt
++++ b/components/picoruby-esp32/CMakeLists.txt
+@@ -178,6 +178,9 @@
+ foreach(rb ${RUBY_FILES})
+   set(C_FILE ${COMPONENT_DIR}/mrb/${rb}.c)
+   set(RB_FILE ${COMPONENT_DIR}/mrblib/${rb}.rb)
++  if(rb STREQUAL "main_task" AND DEFINED R2P2_MAIN_TASK)
++    set(RB_FILE "${R2P2_MAIN_TASK}")
++  endif()
+   add_custom_command(
+     OUTPUT ${C_FILE}
+     COMMAND ${CMAKE_COMMAND} -E echo "Compiling ${RB_FILE}..."
