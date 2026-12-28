@@ -1,0 +1,63 @@
+name: Publish Tab5 installer
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+      - name: Combine the main branch UI with the latest stable firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          releases=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq 'length')
+          if [ "$releases" = 0 ]; then
+            rake web:waiting
+            exit 0
+          fi
+          tag=$(gh release view --json tagName --jq .tagName)
+          mkdir -p build
+          gh release download --pattern r2p2-tab5-firmware.tar.gz --dir build -- "$tag"
+          tar -xzf build/r2p2-tab5-firmware.tar.gz -C build \
+            flasher_args.json bootloader/bootloader.bin partition_table/partition-table.bin \
+            r2p2-tab5.bin LICENSE.md CREDITS.md
+          export RELEASE_TAG="$tag"
+          rake web
+          ruby test/web.rb
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

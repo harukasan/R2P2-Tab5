@@ -2,6 +2,22 @@
 
 Tab5の内蔵LCDと[Tab5 Keyboard（A164）](https://docs.m5stack.com/ja/tab5/Tab5_Keyboard)で[PicoRubyのR2P2シェル](https://github.com/picoruby/R2P2-ESP32)を操作するESP-IDFプロジェクトです。USB-Cのシリアルと本体で同じシェルを共有します。
 
+## ブラウザで書き込む
+
+PC版ChromeまたはEdgeで [R2P2-Tab5 インストーラー](https://harukasan.github.io/R2P2-Tab5/) を開きます。[最新の正式リリース](https://github.com/harukasan/R2P2-Tab5/releases/latest) のファームウェアが書き込み対象です。オフラインで使う場合は[ビルド](#ビルド)で生成した `index.html` を開いてください。
+
+1. シリアルモニターなど、USBポートを使っているアプリを閉じます。
+2. PCとTab5をデータ通信対応のUSB-Cケーブルでつなぎ、電源ボタンを緑色LEDが点滅するまで長押しして離します。
+3. 「Tab5に接続」でEspressifのUSBポートを選択します。複数ある場合は他の機器を外すか、接続後に表示されるMACアドレスで対象を確認します。
+4. 初回は「バックアップを保存」で16 MBのファイルを保存します。復元方法は[書き込みとバックアップ](#書き込みとバックアップ)を参照してください。
+5. 「書き込む」で対象機器を確認し、完了するまでUSBを抜かずに待ちます。再起動後に `$>` が表示されたら準備完了です。
+
+書き込み先はブートローダー、パーティションテーブル、アプリの3か所です。既存のファームウェアを置き換えます。同じ構成のR2P2の `/home` は保持します。初回起動時にLittleFSをマウントできない場合はストレージを初期化します。
+
+### Rubyファイルだけを転送する
+
+R2P2を通常起動し、空の `$>` プロンプトで待機します。「Rubyファイル」で転送するたびにPC上の `.rb` ファイルを選び、「USBポートを選んで転送」を押します。転送中はキーボードに触れないでください。`/home` の同名ファイルを上書きします。ファイル名には半角英数字、`_`、`-` を使用し、サイズは1バイト〜64 KiBにしてください。
+
 ## 使い方
 
 起動すると画面上部にキーボードの接続状態が表示されます。初回はLittleFSの初期化とシステムファイルの作成が終わるまで待ちます。`$>` が表示されたら以下を試せます。
@@ -23,7 +39,7 @@ $>
 
 ## Port A の Unit 8Encoder デモ
 
-赤いPort Aに[M5Stack Unit 8Encoder](https://docs.m5stack.com/en/protocol/U153/I2C)を接続します。Tab5の `/home` に [8enc.rb](storage/home/8enc.rb) があれば、シェルで次のように起動できます。
+ファームウェアには [8enc.rb](storage/home/8enc.rb) が含まれています。起動時に `/home/8enc.rb` がなければ自動で作成します。既存の同名ファイルは上書きしません。赤いPort Aに[M5Stack Unit 8Encoder](https://docs.m5stack.com/en/protocol/U153/I2C)を接続し、シェルから起動します。
 
 ```sh
 ./8enc.rb
@@ -34,7 +50,7 @@ $>
 - Port Aは `ESP32_I2C0`、SDA=GPIO53、SCL=GPIO54、100 kHzです。キーボードはLP I²C、本体の内部機器はI²C1を使用します。
 - 標準アドレスは `0x41` です。FW 1では複数ボタンの一括読み出しでバスが応答しなくなるため、ボタンは1バイト、カウントは1軸4バイトで個別に読みます。通信エラー後は自動再試行します。復帰しない場合はPort Aのケーブルを一度抜き差ししてください。
 
-`storage/home/` はTab5の `/home/` に対応します。既存のLittleFSを保持するため、`idf.py flash` ではこのディレクトリを転送しません。初回やスクリプトの更新時には、ESP-IDF環境のPythonと下記の `PORT` を使用します。Tab5を空の `$>` プロンプトに戻し、シリアルモニターを閉じてから実行します。転送先は `/home/8enc.rb` で、同名のファイルは上書きします。転送中はキーボードに触れずにお待ちください。
+デモを更新する場合は[ブラウザで転送](#rubyファイルだけを転送する)するか、ESP-IDF環境のPythonと下記の `PORT` を使用します。Tab5を空の `$>` プロンプトに戻し、シリアルモニターを閉じてから実行します。転送先は `/home/8enc.rb` で、同名のファイルは上書きします。転送中はキーボードに触れずにお待ちください。
 
 ```sh
 python scripts/upload.py "$PORT" storage/home/8enc.rb
@@ -65,9 +81,31 @@ rake setup
 idf.py build
 ```
 
-`rake setup` は [Rakefile](Rakefile) で指定したリビジョンのR2P2-ESP32、M5Unified、M5GFXと必要なサブモジュールを `vendor/` に取得し、PicoRubyにパッチを適用します。適用済みの環境でも再実行できます。変更の目的と確認方法は [R2P2のコンソールパッチ](docs/console-patch.md) にまとめています。
+`rake setup` は [Rakefile](Rakefile) で指定したリビジョンのR2P2-ESP32、M5Unified、M5GFXと必要なサブモジュールを `vendor/` に取得し、R2P2-ESP32とPicoRubyにパッチを適用します。適用済みの環境でも再実行できます。コンソールの変更の目的と確認方法は [R2P2のコンソールパッチ](docs/console-patch.md) にまとめています。
 
 キーボードは[公式ファームウェア](https://github.com/m5stack/M5Tab5-Keyboard-Internal-FW)の文字モードを使用します。LP I²CのSDAはGPIO0、SCLはGPIO1です。
+
+### ブラウザ用インストーラーを作る
+
+`idf.py build` の後で次を実行します。
+
+```sh
+rake web
+```
+
+初回はnpmレジストリから[esptool-js](https://github.com/espressif/esptool-js)を取得し、SHA-256を確認します。生成された `build/web/index.html` は単体で配布できます。Webページとして公開する場合は、このファイルだけをHTTPSで配信してください。`web/index.html` は生成用テンプレートです。
+
+### GitHub Pagesへの公開
+
+[Pagesワークフロー](.github/workflows/pages.yml) は `main` へのpushと正式リリースの公開時に、`main` の画面とGitHub Releasesの最新版を組み合わせて配信します。GitHub Pagesの公開元は **GitHub Actions** に設定します。初回リリース前はRubyファイルの転送だけが利用できます。
+
+新しいファームウェアを公開するには、対象のコミットで `rake setup` と `idf.py build` を実行してから、次のコマンドで配布物を作ります。
+
+```sh
+rake firmware
+```
+
+`build/r2p2-tab5-firmware.tar.gz` をGitHubのリリース下書きに添付し、正式リリースとして公開します。アーカイブには書き込み先の情報、3つのバイナリ、ライセンスとクレジットが含まれます。公開後に添付ファイルを追加した場合はActionsから **Publish Tab5 installer** を再実行してください。
 
 ## 書き込みとバックアップ
 
@@ -102,10 +140,14 @@ esptool.py --chip esp32p4 --port "$PORT" --baud 921600 --after watchdog_reset wr
 
 ## ホストテスト
 
+コンソールのテストは次のように実行します。
+
 ```sh
 g++ -std=c++17 -Wall -Wextra -Werror -I main main/keyboard.cpp main/terminal.cpp test/console.cpp -o /tmp/tab5-console-test
 /tmp/tab5-console-test
 ```
+
+`rake web` の後に `ruby test/web.rb` を実行すると、配布用HTMLの書き込み先とファームウェア、デモ、ライセンスを手元のファイルと照合できます。
 
 ## License
 
