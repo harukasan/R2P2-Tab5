@@ -94,6 +94,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -I main main/keyboard.cpp main/terminal.cpp
 /tmp/tab5-console-test
 ```
 
-## ライセンス
+## License
 
-このプロジェクトの独自コードは [MIT License](LICENSE.md) で公開しています。依存ライブラリやフォントにはそれぞれのライセンスが適用されます。ファームウェアを配布する際は、[CREDITS.md](CREDITS.md) の著作権表示とライセンス全文も同梱してください。
+The original code in this project is released under the [MIT License](LICENSE.md).
+Third-party libraries and fonts retain their own licenses.
+When distributing the firmware, include the copyright notices and full license texts in [CREDITS.md](CREDITS.md).
